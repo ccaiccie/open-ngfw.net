@@ -1,10 +1,31 @@
-# OpenNGFW update channel
+<p align="center">
+  <img src="./assets/open-ngfw-signal-shield.png" width="560" alt="open-ngfw Signal Shield logo">
+</p>
+
+# OpenNGFW
+
+**Firewall controls and traffic visibility in one appliance.** OpenNGFW is a lab-stage network edge project for dedicated x86-64 hardware. It pairs the native OPNsense firewall console with an Ubuntu-hosted stack for analyzing traffic, alerts, logs, and flows.
+
+[Appliance source and design](https://github.com/ccaiccie/opnsense-ngfw-appliance) · [Acceptance checklist](https://github.com/ccaiccie/opnsense-ngfw-appliance/blob/main/docs/acceptance.md) · [Application releases](https://github.com/ccaiccie/open-ngfw.net/releases)
+
+## What it brings together
+
+| Area | Components and purpose |
+| --- | --- |
+| Firewall and DNS | OPNsense handles routing, firewall rules and NAT; Unbound provides DNS and whole-domain filtering. Make live rule changes in **OPNsense → Firewall → Rules**. |
+| Traffic and threat visibility | Suricata provides signature-based detection and prevention; Zeek records observed protocols and network metadata. |
+| Dashboards and flows | Grafana shows metrics and logs backed by Prometheus and Loki, with Alloy for log collection and nfdump for NetFlow analysis. |
+| Optional tools | Squid supports explicit-proxy use cases; LibreNMS and n8n are optional container workloads, not required firewall services. |
+
+**Early preview, not for production cutover.** The setup wizard and appliance components are undergoing isolated validation. There is no public boot image or stable application release. Feature availability depends on the build and commissioning. The project does not inspect full encrypted HTTPS URLs by default.
+
+## GitHub update channel
 
 This repository is the release channel for OpenNGFW application bundles, such as the management UI, tool links, dashboards and supported collectors. The channel is not a full appliance image or firewall firmware repository. Ubuntu, OPNsense and installed browsers keep their respective vendor update mechanisms.
 
 **Status:** Update checker available for testing. No stable application bundle or production signing key has been published. No updater runs automatically on the appliance.
 
-## Check or download
+### Check or download
 
 On a commissioned management host with Python 3.10+ and OpenSSL, run as a regular operator. No GitHub token is required for this public channel. Provision the release-signing public PEM on the appliance through a verified local process; don't fetch the trust key from the same channel at update time. Use the real installed application bundle version. Use `v0.0.0` only if no bundle is installed.
 
@@ -16,7 +37,7 @@ To download an approved candidate for offline review, add `--download-to PATH`, 
 
 If the appliance is isolated, perform the check and download from an approved management workstation. Before using manually transferred files, retain and verify the original signed manifest and signature against the appliance's separately provisioned public key; don't rely solely on a copied checksum or filename. This preview CLI does not implement an offline import or apply operation.
 
-## Release contract
+### Release contract
 
 A stable version uses a tag `vMAJOR.MINOR.PATCH`. Stage these three assets together, then review the release before publishing:
 
