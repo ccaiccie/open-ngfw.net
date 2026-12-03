@@ -6,7 +6,7 @@
 
 **Firewall controls and traffic visibility in one appliance.** OpenNGFW is a lab-stage network edge project for dedicated x86-64 hardware. It pairs the native OPNsense firewall console with an Ubuntu-hosted stack for analyzing traffic, alerts, logs, and flows.
 
-[Appliance source and design](https://github.com/ccaiccie/opnsense-ngfw-appliance) · [Acceptance checklist](https://github.com/ccaiccie/opnsense-ngfw-appliance/blob/main/docs/acceptance.md) · [Application releases](https://github.com/ccaiccie/open-ngfw.net/releases)
+[Build your own home firewall](https://github.com/ccaiccie/open-ngfw/blob/main/docs/home-firewall.md) · [Full OpenNGFW build repo](https://github.com/ccaiccie/open-ngfw) · [Appliance source and design](https://github.com/ccaiccie/opnsense-ngfw-appliance) · [Acceptance checklist](https://github.com/ccaiccie/opnsense-ngfw-appliance/blob/main/docs/acceptance.md) · [Application releases](https://github.com/ccaiccie/open-ngfw.net/releases)
 
 ## What it brings together
 
