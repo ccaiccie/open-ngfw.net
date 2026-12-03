@@ -23,7 +23,9 @@
 
 This repository is the release channel for OpenNGFW application bundles, such as the management UI, tool links, dashboards and supported collectors. The channel is not a full appliance image or firewall firmware repository. Ubuntu, OPNsense and installed browsers keep their respective vendor update mechanisms.
 
-**Status:** Update checker available for testing. No stable application bundle or production signing key has been published. No updater runs automatically on the appliance.
+**Status:** No stable application bundle or production signing key has been published. Recent private QA images include an automatic **check**, not automatic installation: they check shortly after boot and daily when a trusted public key is provisioned and the management network can reach GitHub. The desktop reports a newer verified application version once per user and version. Use **Check for OpenNGFW Updates** to see the latest status. Earlier images and repository-only setups can use the manual CLI below.
+
+Automatic checks do not download or install a bundle, enable an add-on, change firewall policy, or reboot the appliance. Wi-Fi is not part of the scheduled application check; it has a separate, explicitly selected release tag as described below.
 
 ### Check or download
 
