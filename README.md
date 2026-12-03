@@ -52,3 +52,24 @@ A stable version uses a tag `vMAJOR.MINOR.PATCH`. Stage these three assets toget
 The signer can use `openssl dgst -sha256 -sign /secure/path/release-private.pem -out openngfw-update.json.sig openngfw-update.json` with an RSA or ECDSA key. Never commit a private key, device configuration, credentials or diagnostic logs. Keep releases immutable when available, and do not replace a published tag or its bundle. A separate reviewed installation workflow must validate compatibility, take backups, and provide rollback before any change is applied. Do not use `git pull` in the running appliance's install directory.
 
 See the [GitHub Releases API](https://docs.github.com/en/rest/releases/releases) and [release assets API](https://docs.github.com/en/rest/releases/assets). Run the offline fixture tests with `python3 -m unittest -v test_update`.
+
+## Optional Wi-Fi add-on
+
+Wi-Fi is separate from the base installer and application bundle. **No installable Wi-Fi package is published.** The opt-in checker can verify and download a future signed Wi-Fi release, but cannot extract, install, enable a radio, or change firewall policy.
+
+After a release is published, select its exact reviewed tag (example only):
+
+```sh
+python3 addon_update.py --tag wifi-v1.0.0 --installed v0.0.0 \
+  --appliance-build YOUR_ACTUAL_BUILD_ID --key /etc/openngfw/update-signing.pem
+```
+
+Use the actual locally recorded appliance build ID and Wi-Fi version. Omit `--download-to` to check only. The base application channel is unchanged and never fetches Wi-Fi. Mark every Wi-Fi release **not latest** so the GitHub latest endpoint remains reserved for normal application updates.
+
+An approved Wi-Fi release needs `openngfw-wifi.tar.gz` (maximum 64 MiB), `openngfw-wifi.json`, and `openngfw-wifi.json.sig`. The manifest uses the same signature and checksum procedure as application releases, with exactly these fields:
+
+```json
+{"schema":1,"tag":"wifi-v1.0.0","kind":"openngfw-wifi","asset":"openngfw-wifi.tar.gz","size":123,"sha256":"REPLACE_WITH_64_LOWERCASE_HEX_DIGITS","appliance_build":"EXACT_APPLIANCE_BUILD_ID"}
+```
+
+Release gate: verify the supported Ubuntu kernel and OPNsense version, adapter/firmware and authentication, WLAN-only DHCP and DNS, isolation from the wired LAN and management, and an explicit disable/rollback path. Wi-Fi activation must be a separate local administrator action; no SSID is enabled by downloading the package. Run both fixture suites with `python3 -m unittest -v test_update test_addon_update`.

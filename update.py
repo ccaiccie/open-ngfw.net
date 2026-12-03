@@ -19,6 +19,7 @@ MANIFEST = "openngfw-update.json"
 SIGNATURE = MANIFEST + ".sig"
 LIMIT = 512 * 1024 * 1024
 HOSTS = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
+ADDON_API = f"https://api.github.com/repos/{REPO}/releases/tags/"
 VERSION = re.compile(r"v(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})")
 
 
@@ -27,6 +28,11 @@ def version(value):
     if not match:
         raise ValueError("expected a stable vMAJOR.MINOR.PATCH tag")
     return tuple(map(int, match.groups()))
+
+
+def is_metadata_url(url):
+    return url == API or (url.startswith(ADDON_API + "wifi-") and
+                          VERSION.fullmatch(url[len(ADDON_API + "wifi-"):]) is not None)
 
 
 def trusted_url(url, hosts):
@@ -38,15 +44,15 @@ def trusted_url(url, hosts):
 
 class GitHubRedirect(request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if req.full_url == API or urlsplit(newurl).hostname == "github.com":
+        if is_metadata_url(req.full_url) or urlsplit(newurl).hostname == "github.com":
             raise ValueError("unexpected GitHub redirect")
         trusted_url(newurl, HOSTS - {"github.com"})
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def fetch(url):
-    trusted_url(url, {"api.github.com"} if url == API else HOSTS)
-    accept = "application/vnd.github+json" if url == API else "application/octet-stream"
+    trusted_url(url, {"api.github.com"} if is_metadata_url(url) else HOSTS)
+    accept = "application/vnd.github+json" if is_metadata_url(url) else "application/octet-stream"
     req = request.Request(url, headers={"Accept": accept, "User-Agent": "OpenNGFW-update/1"})
     return request.build_opener(GitHubRedirect()).open(req, timeout=20)
 
@@ -121,14 +127,14 @@ def inspect_release(installed, key):
     return m
 
 
-def download(m, directory):
+def download(m, directory, *, asset=ASSET, stem="openngfw-apps"):
     directory = directory.resolve(strict=True)
-    target = directory / f"openngfw-apps-{m['tag']}.tar.gz"
+    target = directory / f"{stem}-{m['tag']}.tar.gz"
     sha = hashlib.sha256()
     count = 0
     with tempfile.TemporaryDirectory(prefix=".openngfw-download-", dir=directory) as tmp:
         stage = Path(tmp, "bundle")
-        with fetch(release_url(m["tag"], ASSET)) as source, stage.open("xb") as f:
+        with fetch(release_url(m["tag"], asset)) as source, stage.open("xb") as f:
             while block := source.read(1024 * 1024):
                 count += len(block)
                 if count > m["size"]:
